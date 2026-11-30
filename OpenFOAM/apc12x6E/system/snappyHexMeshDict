@@ -1,0 +1,186 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      snappyHexMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#include "meshSettings"
+
+castellatedMesh true;
+snap            true;
+addLayers       true;
+
+geometry
+{
+    propeller
+    {
+        type triSurfaceMesh;
+        file "propeller.stl";
+    }
+
+    rotorZone
+    {
+        type triSurfaceMesh;
+        file "rotorZone.stl";
+    }
+
+    wake
+    {
+        type    searchableCylinder;
+        point1  (0 0 0.06);
+        point2  (0 0 -0.60);
+        radius  0.175;
+    }
+
+    farWake
+    {
+        type    searchableCylinder;
+        point1  (0 0 0.30);
+        point2  (0 0 -1.20);
+        radius  0.33;
+    }
+};
+
+castellatedMeshControls
+{
+    maxLocalCells       2000000;
+    maxGlobalCells      20000000;
+    minRefinementCells  10;
+    maxLoadUnbalance    0.10;
+    nCellsBetweenLevels 3;
+
+    features
+    (
+        {
+            file  "propeller.eMesh";
+            level $featureLevel;
+        }
+    );
+
+    refinementSurfaces
+    {
+        propeller
+        {
+            level ($propLevelMin $propLevelMax);
+            patchInfo
+            {
+                type wall;
+                inGroups (propellerGroup);
+            }
+        }
+
+        // Closed cylinder -> cellZone 'rotor' for the MRF
+        rotorZone
+        {
+            level     ($rotorLevel $rotorLevel);
+            cellZone  rotor;
+            faceZone  rotor;
+            mode      inside;
+        }
+    }
+
+    resolveFeatureAngle 20;
+
+    refinementRegions
+    {
+        // Fine cells around the whole blade surface (0.39 mm within 2 mm, 0.78 mm within 6 mm)
+        propeller
+        {
+            mode    distance;
+            levels  ((0.002 8) (0.006 7));
+        }
+        rotorZone
+        {
+            mode  inside;
+            level $rotorLevel;
+        }
+        wake
+        {
+            mode  inside;
+            level $wakeLevel;
+        }
+        farWake
+        {
+            mode  inside;
+            level $farWakeLevel;
+        }
+    }
+
+    // Any point in the fluid (not inside the blade)
+    insidePoint (0.4123 0.3711 0.5317);
+
+    allowFreeStandingZoneFaces false;
+}
+
+snapControls
+{
+    nSmoothPatch            3;
+    tolerance               2.0;
+    nSolveIter              100;
+    nRelaxIter              5;
+    nFeatureSnapIter        15;
+    implicitFeatureSnap     false;
+    explicitFeatureSnap     true;
+    multiRegionFeatureSnap  false;
+}
+
+addLayersControls
+{
+    // Absolute layer thickness: first cell 30 um (y+ ~ 3-5, Spalding wall function)
+    relativeSizes       false;
+
+    layers
+    {
+        "propeller.*"
+        {
+            nSurfaceLayers 6;
+        }
+    }
+
+    firstLayerThickness 3e-05;
+    expansionRatio      1.25;
+    minThickness        1e-06;
+    nGrow               0;
+    featureAngle        180;
+    slipFeatureAngle    60;
+    nRelaxIter          5;
+    nSmoothSurfaceNormals 1;
+    nSmoothNormals      3;
+    nSmoothThickness    10;
+    maxFaceThicknessRatio 0.5;
+    maxThicknessToMedialRatio 0.6;
+    minMedianAxisAngle  130;
+    nBufferCellsNoExtrude 0;
+    nLayerIter          50;
+    nRelaxedIter        20;
+}
+
+meshQualityControls
+{
+    #include "meshQualityDict"
+
+    relaxed
+    {
+        maxNonOrtho 75;
+    }
+}
+
+writeFlags
+(
+    scalarLevels
+    layerSets
+    layerFields
+);
+
+mergeTolerance 1e-6;
+
+// ************************************************************************* //

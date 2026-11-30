@@ -1,0 +1,29 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      meshSettings;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Mesh levels. Base cell = 0.1 m -> level n = 0.1/2^n m
+//   level 4 = 6.25 mm, 5 = 3.1 mm, 6 = 1.56 mm, 7 = 0.78 mm, 8 = 0.39 mm
+// Presets:
+//   coarse (5 6) / medium (6 7) / fine (7 8)
+meshName        coarse;
+propLevelMin    5;
+propLevelMax    6;
+featureLevel    6;
+rotorLevel      4;
+wakeLevel       3;
+farWakeLevel    2;
+nLayers         3;
+
+// ************************************************************************* //
