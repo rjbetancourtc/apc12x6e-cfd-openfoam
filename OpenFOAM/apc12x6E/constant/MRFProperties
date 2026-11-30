@@ -1,0 +1,26 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  12
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      MRFProperties;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+// Rotation about +z (counter-clockwise seen from +z). Thrust points to +z,
+// the slipstream leaves towards -z.
+MRF
+{
+    cellZone    rotor;
+    origin      (0 0 0);
+    axis        (0 0 1);
+    omega       5000 [rpm];
+}
+
+// ************************************************************************* //
