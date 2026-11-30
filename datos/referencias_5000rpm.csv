@@ -1,0 +1,4 @@
+helice,D_m,UIUC_CT,UIUC_CP,UIUC_fuente,APC_CT,APC_CP
+12x6E,0.3048,0.10246,0.03237,UIUC Vol. 4 (2022) apce_12x6_static_0629od - interpolado a 5000 rpm,0.0924,0.0325
+12x8E,0.3048,0.117755,0.042752,UIUC Vol. 4 (2022) apce_12x8_static_0621od - medido a 5000 rpm,0.1081,0.0427
+11x5.5E,0.2794,0.08734,0.03131,UIUC Vol. 1 (2005-2008) apce_11x5.5_static_kt0467 - interpolado; helice de diseno anterior,0.0963,0.0349
