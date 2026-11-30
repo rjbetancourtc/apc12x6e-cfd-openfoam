@@ -1,0 +1,32 @@
+#!/bin/sh
+# APC 12x6E, static (hover) at 5000 rpm - OpenFOAM 12
+# Usage: ./Allrun [number_of_cores]   (default 6)
+cd ${0%/*} || exit 1
+. $WM_PROJECT_DIR/bin/tools/RunFunctions
+NP=${1:-6}
+
+# 1) Mesh (serial, ~1.29 M cells)
+runApplication blockMesh
+runApplication surfaceFeatures
+runApplication snappyHexMesh -overwrite
+rm -f 0/cellLevel 0/pointLevel 0/nSurfaceLayers 0/thickness 0/thicknessFraction
+runApplication checkMesh -allGeometry -allTopology
+
+# 2) Stage 1: 200 iterations with first-order upwind for U (robust start)
+foamDictionary system/decomposeParDict -entry numberOfSubdomains -set $NP
+runApplication decomposePar -force
+cp system/fvSchemes.stage1 system/fvSchemes
+foamDictionary system/controlDict -entry endTime -set 200
+foamDictionary system/controlDict -entry writeInterval -set 200
+runParallel -s stage1 foamRun
+
+# 3) Stage 2: linearUpwindV up to iteration 1000
+cp system/fvSchemes.stage2 system/fvSchemes
+foamDictionary system/controlDict -entry endTime -set 1000
+foamDictionary system/controlDict -entry writeInterval -set 500
+runParallel -s stage2 foamRun
+
+runApplication reconstructPar -latestTime
+
+# 4) Thrust, torque, CT, CP, FM and comparison with the wind tunnel
+python3 ../../scripts/coeficientes.py postProcessing/forces --D 0.3048 --rpm 5000
